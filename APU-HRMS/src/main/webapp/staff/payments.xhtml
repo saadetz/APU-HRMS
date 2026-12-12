@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                template="/WEB-INF/templates/layout.xhtml">
+    <ui:define name="title">Payments &amp; Receipts</ui:define>
+    <ui:define name="content">
+        <h2>Payments &amp; Receipts</h2>
+        <p:messages id="msgs" showDetail="false" closable="true"/>
+
+        <h:form id="collectForm">
+            <p:panel header="Collect payment">
+                <p:panelGrid columns="4" layout="grid"
+                             styleClass="ui-panelgrid-blank">
+                    <p:outputLabel value="Booking"/>
+                    <p:selectOneMenu value="#{paymentBean.bookingId}" style="width:340px">
+                        <f:selectItem itemLabel="-- select unpaid booking --"
+                                      itemValue="#{null}"/>
+                        <f:selectItems value="#{paymentBean.unpaidBookings}" var="b"
+                                       itemLabel="##{b.id} - #{b.customer.fullName}, Room #{b.room.roomNumber}, RM #{b.totalAmount}"
+                                       itemValue="#{b.id}"/>
+                    </p:selectOneMenu>
+
+                    <p:outputLabel value="Method"/>
+                    <p:selectOneMenu value="#{paymentBean.method}">
+                        <f:selectItems value="#{paymentBean.methods}" var="m"
+                                       itemLabel="#{m}" itemValue="#{m}"/>
+                    </p:selectOneMenu>
+                </p:panelGrid>
+                <p:commandButton value="Collect &amp; generate receipt"
+                                 action="#{paymentBean.collect}"
+                                 update="@form :receiptPanel :paymentsForm :msgs"/>
+            </p:panel>
+        </h:form>
+
+        <h:panelGroup id="receiptPanel" layout="block" style="margin-top:16px">
+            <ui:fragment rendered="#{paymentBean.lastReceipt ne null}">
+                <div class="receipt">
+                    <h3>APU HOTEL</h3>
+                    <p style="text-align:center;margin:0 0 12px;font-size:12px">
+                        Official Receipt</p>
+                    <div class="line"><span>Receipt no.</span>
+                        <span>#{paymentBean.lastReceipt.receiptNo}</span></div>
+                    <div class="line"><span>Date</span>
+                        <span><h:outputText value="#{paymentBean.lastReceipt.paidAt}">
+                            <f:convertDateTime pattern="dd MMM yyyy HH:mm"/>
+                        </h:outputText></span></div>
+                    <div class="line"><span>Customer</span>
+                        <span>#{paymentBean.lastReceipt.booking.customer.fullName}</span></div>
+                    <div class="line"><span>Room</span>
+                        <span>#{paymentBean.lastReceipt.booking.room.roomNumber}</span></div>
+                    <div class="line"><span>Nights</span>
+                        <span>#{paymentBean.lastReceipt.booking.nights}</span></div>
+                    <div class="line"><span>Method</span>
+                        <span>#{paymentBean.lastReceipt.method}</span></div>
+                    <div class="line"><span>Collected by</span>
+                        <span>#{paymentBean.lastReceipt.collectedBy.fullName}</span></div>
+                    <div class="line total"><span>TOTAL</span>
+                        <span>RM <h:outputText value="#{paymentBean.lastReceipt.amount}">
+                            <f:convertNumber minFractionDigits="2"/>
+                        </h:outputText></span></div>
+                </div>
+                <ui:remove>
+                    Plain HTML button on purpose: a p:commandButton here would
+                    sit outside any h:form and JSF would raise
+                    "needs to have a UIForm in its ancestry".
+                </ui:remove>
+                <button type="button" class="auth-btn no-print"
+                        style="margin-top:14px;max-width:210px"
+                        onclick="window.print()">Print receipt</button>
+            </ui:fragment>
+        </h:panelGroup>
+
+        <h:form id="paymentsForm" style="margin-top:16px">
+            <p:dataTable var="pay" value="#{paymentBean.payments}"
+                         paginator="true" rows="10"
+                         emptyMessage="No payments collected yet.">
+                <p:column headerText="Receipt no.">#{pay.receiptNo}</p:column>
+                <p:column headerText="Paid at">
+                    <h:outputText value="#{pay.paidAt}">
+                        <f:convertDateTime pattern="dd MMM yyyy HH:mm"/>
+                    </h:outputText>
+                </p:column>
+                <p:column headerText="Booking">##{pay.booking.id}</p:column>
+                <p:column headerText="Customer">#{pay.booking.customer.fullName}</p:column>
+                <p:column headerText="Method">#{pay.method}</p:column>
+                <p:column headerText="Amount (RM)">
+                    <h:outputText value="#{pay.amount}">
+                        <f:convertNumber minFractionDigits="2"/>
+                    </h:outputText>
+                </p:column>
+                <p:column headerText="Collected by">#{pay.collectedBy.fullName}</p:column>
+            </p:dataTable>
+        </h:form>
+    </ui:define>
+</ui:composition>

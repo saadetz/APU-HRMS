@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                template="/WEB-INF/templates/layout.xhtml">
+    <ui:define name="title">Counter Staff Dashboard</ui:define>
+    <ui:define name="content">
+        <h2>Welcome, #{sessionUser.displayName}</h2>
+        <p>Front-desk operations for today.</p>
+        <div class="card-grid">
+            <a class="stat-card" href="#{request.contextPath}/staff/customers.xhtml">
+                <span class="value">&#128100;</span>
+                <span class="label">Register &amp; manage customers</span>
+            </a>
+            <a class="stat-card" href="#{request.contextPath}/staff/bookings.xhtml">
+                <span class="value">&#128197;</span>
+                <span class="label">Bookings, check-in &amp; check-out</span>
+            </a>
+            <a class="stat-card" href="#{request.contextPath}/staff/payments.xhtml">
+                <span class="value">&#128181;</span>
+                <span class="label">Collect payments &amp; receipts</span>
+            </a>
+            <a class="stat-card" href="#{request.contextPath}/staff/tasks.xhtml">
+                <span class="value">&#129529;</span>
+                <span class="label">Assign cleaning tasks</span>
+            </a>
+        </div>
+    </ui:define>
+</ui:composition>

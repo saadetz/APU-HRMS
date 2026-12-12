@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                template="/WEB-INF/templates/layout.xhtml">
+    <ui:define name="title">My Comments</ui:define>
+    <ui:define name="content">
+        <h2>Comment on My Stays</h2>
+        <p:messages id="msgs" showDetail="false" closable="true"/>
+
+        <h:form id="commentForm">
+            <p:panel header="New comment" style="max-width:640px">
+                <p:panelGrid columns="2" layout="grid"
+                             columnClasses="ui-grid-col-4,ui-grid-col-8"
+                             styleClass="ui-panelgrid-blank">
+                    <p:outputLabel value="Booking"/>
+                    <p:selectOneMenu value="#{customerBean.bookingId}">
+                        <f:selectItem itemLabel="-- select booking --" itemValue="#{null}"/>
+                        <f:selectItems value="#{customerBean.myBookings}" var="b"
+                                       itemLabel="##{b.id} - Room #{b.room.roomNumber} (#{b.status})"
+                                       itemValue="#{b.id}"/>
+                    </p:selectOneMenu>
+
+                    <p:outputLabel value="This comment is about"/>
+                    <p:selectOneMenu value="#{customerBean.target}">
+                        <f:selectItems value="#{customerBean.targets}" var="t"
+                                       itemLabel="#{t eq 'COUNTER_STAFF' ? 'Counter staff' : 'Housekeeper'}"
+                                       itemValue="#{t}"/>
+                    </p:selectOneMenu>
+
+                    <p:outputLabel value="Rating"/>
+                    <p:rating value="#{customerBean.rating}"/>
+
+                    <p:outputLabel value="Comment"/>
+                    <p:inputTextarea value="#{customerBean.newComment}" rows="4"
+                                     placeholder="How was the counter staff and housekeeping service?"/>
+                </p:panelGrid>
+                <p:commandButton value="Submit comment"
+                                 action="#{customerBean.submitComment}"
+                                 update="@form :listForm :msgs"/>
+            </p:panel>
+        </h:form>
+
+        <h:form id="listForm" style="margin-top:16px">
+            <p:dataTable var="f" value="#{customerBean.myComments}"
+                         paginator="true" rows="10"
+                         emptyMessage="You have not written any comments yet.">
+                <p:column headerText="Date" style="width:160px">
+                    <h:outputText value="#{f.createdAt}">
+                        <f:convertDateTime pattern="dd MMM yyyy HH:mm"/>
+                    </h:outputText>
+                </p:column>
+                <p:column headerText="Booking" style="width:140px">
+                    ##{f.booking.id} (Room #{f.booking.room.roomNumber})
+                </p:column>
+                <p:column headerText="About" style="width:130px">
+                    #{f.targetLabel}
+                </p:column>
+                <p:column headerText="Rating" style="width:120px">
+                    <p:rating value="#{f.rating}" readonly="true"/>
+                </p:column>
+                <p:column headerText="Comment">#{f.message}</p:column>
+            </p:dataTable>
+        </h:form>
+    </ui:define>
+</ui:composition>

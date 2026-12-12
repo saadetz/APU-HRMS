@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                template="/WEB-INF/templates/layout.xhtml">
+    <ui:define name="title">My Bookings &amp; Payments</ui:define>
+    <ui:define name="content">
+        <h2>My Booking History</h2>
+        <h:form id="bookingsForm">
+            <p:dataTable var="b" value="#{customerBean.myBookings}"
+                         paginator="true" rows="10"
+                         emptyMessage="You have no bookings yet.">
+                <p:column headerText="#">#{b.id}</p:column>
+                <p:column headerText="Room">#{b.room.roomNumber}
+                    (floor #{b.room.floorNo})</p:column>
+                <p:column headerText="Check-in">
+                    <h:outputText value="#{b.checkInDate}">
+                        <f:convertDateTime pattern="dd MMM yyyy"/>
+                    </h:outputText>
+                </p:column>
+                <p:column headerText="Check-out">
+                    <h:outputText value="#{b.checkOutDate}">
+                        <f:convertDateTime pattern="dd MMM yyyy"/>
+                    </h:outputText>
+                </p:column>
+                <p:column headerText="Nights">#{b.nights}</p:column>
+                <p:column headerText="Total (RM)">
+                    <h:outputText value="#{b.totalAmount}">
+                        <f:convertNumber minFractionDigits="2"/>
+                    </h:outputText>
+                </p:column>
+                <p:column headerText="Status">#{b.status}</p:column>
+            </p:dataTable>
+        </h:form>
+
+        <h2 style="margin-top:24px">My Payment History</h2>
+        <h:form id="paymentsForm">
+            <p:dataTable var="pay" value="#{customerBean.myPayments}"
+                         paginator="true" rows="10"
+                         emptyMessage="You have no payments yet.">
+                <p:column headerText="Receipt no.">#{pay.receiptNo}</p:column>
+                <p:column headerText="Paid at">
+                    <h:outputText value="#{pay.paidAt}">
+                        <f:convertDateTime pattern="dd MMM yyyy HH:mm"/>
+                    </h:outputText>
+                </p:column>
+                <p:column headerText="Booking">##{pay.booking.id}</p:column>
+                <p:column headerText="Room">#{pay.booking.room.roomNumber}</p:column>
+                <p:column headerText="Method">#{pay.method}</p:column>
+                <p:column headerText="Amount (RM)">
+                    <h:outputText value="#{pay.amount}">
+                        <f:convertNumber minFractionDigits="2"/>
+                    </h:outputText>
+                </p:column>
+            </p:dataTable>
+        </h:form>
+    </ui:define>
+</ui:composition>

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                template="/WEB-INF/templates/layout.xhtml">
+    <ui:define name="title">Feedback &amp; Comments</ui:define>
+    <ui:define name="content">
+        <h2>Feedback &amp; Comments</h2>
+
+        <h:form id="fbForm">
+            <p:selectOneButton value="#{managerFeedbackBean.typeFilter}">
+                <f:selectItem itemLabel="All" itemValue="ALL"/>
+                <f:selectItem itemLabel="Housekeeper feedback"
+                              itemValue="HOUSEKEEPER_FEEDBACK"/>
+                <f:selectItem itemLabel="Customer comments"
+                              itemValue="CUSTOMER_COMMENT"/>
+                <p:ajax listener="#{managerFeedbackBean.load}" update="@form"/>
+            </p:selectOneButton>
+
+            <p:dataTable var="f" value="#{managerFeedbackBean.allFeedback}"
+                         paginator="true" rows="10" style="margin-top:12px"
+                         emptyMessage="No feedback yet.">
+                <p:column headerText="Date" style="width:150px">
+                    <h:outputText value="#{f.createdAt}">
+                        <f:convertDateTime pattern="dd MMM yyyy HH:mm"/>
+                    </h:outputText>
+                </p:column>
+                <p:column headerText="From">#{f.author.fullName}
+                    (#{f.author.roleLabel})</p:column>
+                <p:column headerText="Type" style="width:170px">
+                    #{f.type eq 'CUSTOMER_COMMENT' ? 'Customer comment' : 'Housekeeper feedback'}
+                </p:column>
+                <p:column headerText="Booking" style="width:110px">
+                    <h:outputText value="##{f.booking.id} (Room #{f.booking.room.roomNumber})"
+                                  rendered="#{f.booking ne null}"/>
+                    <h:outputText value="-" rendered="#{f.booking eq null}"/>
+                </p:column>
+                <p:column headerText="About" style="width:130px">
+                    #{f.targetLabel}
+                </p:column>
+                <p:column headerText="Rating" style="width:110px">
+                    <p:rating value="#{f.rating}" readonly="true"
+                              rendered="#{f.rating ne null}"/>
+                </p:column>
+                <p:column headerText="Message">#{f.message}</p:column>
+            </p:dataTable>
+        </h:form>
+    </ui:define>
+</ui:composition>

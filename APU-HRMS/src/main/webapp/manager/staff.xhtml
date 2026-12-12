@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                template="/WEB-INF/templates/layout.xhtml">
+    <ui:define name="title">Staff Management</ui:define>
+    <ui:define name="content">
+        <h2>Staff Management</h2>
+        <p:messages id="msgs" showDetail="false" closable="true"/>
+
+        <h:form id="staffForm">
+            <p:toolbar>
+                <f:facet name="left">
+                    <p:selectOneMenu value="#{managerStaffBean.roleFilter}"
+                                     style="margin-right:8px">
+                        <f:selectItems value="#{managerStaffBean.staffRoles}"
+                                       var="r" itemLabel="#{r}" itemValue="#{r}"/>
+                    </p:selectOneMenu>
+                    <p:inputText value="#{managerStaffBean.keyword}"
+                                 placeholder="Search name / username / IC / e-mail"
+                                 style="width:260px;margin-right:8px"/>
+                    <p:commandButton value="Search"
+                                     action="#{managerStaffBean.search}"
+                                     update="@form"/>
+                </f:facet>
+                <f:facet name="right">
+                    <p:commandButton value="Register new"
+                                     action="#{managerStaffBean.prepareNew}"
+                                     oncomplete="PF('staffDlg').show()"
+                                     update=":dlgForm" process="@this"/>
+                </f:facet>
+            </p:toolbar>
+
+            <p:dataTable id="table" var="u" value="#{managerStaffBean.staffList}"
+                         paginator="true" rows="10" style="margin-top:12px"
+                         emptyMessage="No staff found.">
+                <p:column headerText="Username">#{u.username}</p:column>
+                <p:column headerText="Full name">#{u.fullName}</p:column>
+                <p:column headerText="Role">#{u.roleLabel}</p:column>
+                <p:column headerText="Gender">#{u.gender}</p:column>
+                <p:column headerText="Phone">#{u.phone}</p:column>
+                <p:column headerText="IC">#{u.icNumber}</p:column>
+                <p:column headerText="E-mail">#{u.email}</p:column>
+                <p:column headerText="Actions" style="width:170px">
+                    <p:commandButton value="Edit"
+                                     action="#{managerStaffBean.prepareEdit(u)}"
+                                     oncomplete="PF('staffDlg').show()"
+                                     update=":dlgForm" process="@this"/>
+                    <p:commandButton value="Delete" styleClass="ui-button-danger"
+                                     action="#{managerStaffBean.delete(u)}"
+                                     update="@form :msgs" process="@this"
+                                     style="margin-left:6px">
+                        <p:confirm header="Confirm deletion"
+                                   message="Deactivate #{u.fullName}'s account?"/>
+                    </p:commandButton>
+                </p:column>
+            </p:dataTable>
+            <p:confirmDialog global="true">
+                <p:commandButton value="Yes" type="button"
+                                 styleClass="ui-confirmdialog-yes"/>
+                <p:commandButton value="No" type="button"
+                                 styleClass="ui-confirmdialog-no"/>
+            </p:confirmDialog>
+        </h:form>
+
+        <p:dialog header="Staff details" widgetVar="staffDlg" modal="true"
+                  resizable="false" width="480">
+            <h:form id="dlgForm">
+                <p:panelGrid columns="2" layout="grid"
+                             columnClasses="ui-grid-col-4,ui-grid-col-8"
+                             styleClass="ui-panelgrid-blank">
+                    <p:outputLabel value="Role"/>
+                    <p:selectOneMenu value="#{managerStaffBean.selected.role}"
+                                     disabled="#{managerStaffBean.editing}">
+                        <f:selectItems value="#{managerStaffBean.staffRoles}"
+                                       var="r" itemLabel="#{r}" itemValue="#{r}"/>
+                    </p:selectOneMenu>
+
+                    <p:outputLabel value="Username"/>
+                    <p:inputText value="#{managerStaffBean.selected.username}"
+                                 required="true" disabled="#{managerStaffBean.editing}"
+                                 validatorMessage="4-30 letters/digits/underscore.">
+                        <f:validateRegex pattern="^[A-Za-z0-9_]{4,30}$"/>
+                    </p:inputText>
+
+                    <p:outputLabel value="#{managerStaffBean.editing ?
+                                            'Reset password (optional)' : 'Password'}"/>
+                    <p:password value="#{managerStaffBean.plainPassword}"
+                                feedback="false"
+                                required="#{not managerStaffBean.editing}"/>
+
+                    <p:outputLabel value="Full name"/>
+                    <p:inputText value="#{managerStaffBean.selected.fullName}"
+                                 required="true"/>
+
+                    <p:outputLabel value="Gender"/>
+                    <p:selectOneMenu value="#{managerStaffBean.selected.gender}">
+                        <f:selectItem itemLabel="Male" itemValue="Male"/>
+                        <f:selectItem itemLabel="Female" itemValue="Female"/>
+                    </p:selectOneMenu>
+
+                    <p:outputLabel value="Phone"/>
+                    <p:inputText value="#{managerStaffBean.selected.phone}"
+                                 required="true"
+                                 validatorMessage="Phone must match 01X-XXXXXXX.">
+                        <f:validateRegex pattern="^01\d-?\d{7,8}$"/>
+                    </p:inputText>
+
+                    <p:outputLabel value="IC number"/>
+                    <p:inputText value="#{managerStaffBean.selected.icNumber}"
+                                 required="true"
+                                 validatorMessage="IC must match 990101-14-5678.">
+                        <f:validateRegex pattern="^\d{6}-\d{2}-\d{4}$"/>
+                    </p:inputText>
+
+                    <p:outputLabel value="E-mail"/>
+                    <p:inputText value="#{managerStaffBean.selected.email}"
+                                 required="true"
+                                 validatorMessage="Invalid e-mail address.">
+                        <f:validateRegex pattern="^[\w.%+-]+@[\w.-]+\.[A-Za-z]{2,}$"/>
+                    </p:inputText>
+
+                    <p:outputLabel value="Address"/>
+                    <p:inputTextarea value="#{managerStaffBean.selected.address}"
+                                     rows="2"/>
+                </p:panelGrid>
+                <p:commandButton value="Save" action="#{managerStaffBean.save}"
+                                 update=":staffForm :msgs @form"
+                                 oncomplete="if (!args.validationFailed) PF('staffDlg').hide()"/>
+            </h:form>
+        </p:dialog>
+    </ui:define>
+</ui:composition>

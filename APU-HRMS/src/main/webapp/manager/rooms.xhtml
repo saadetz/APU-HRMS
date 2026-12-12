@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                template="/WEB-INF/templates/layout.xhtml">
+    <ui:define name="title">Rooms &amp; Prices</ui:define>
+    <ui:define name="content">
+        <h2>Rooms &amp; Prices</h2>
+        <p:messages id="msgs" showDetail="false" closable="true"/>
+
+        <h:form id="bulkForm">
+            <p:panel header="Set price for a whole floor" style="max-width:640px">
+                <p:selectOneMenu value="#{roomPriceBean.bulkFloor}"
+                                 style="margin-right:8px">
+                    <f:selectItem itemLabel="Floor 1" itemValue="1"/>
+                    <f:selectItem itemLabel="Floor 2" itemValue="2"/>
+                    <f:selectItem itemLabel="Floor 3" itemValue="3"/>
+                    <f:selectItem itemLabel="Floor 4" itemValue="4"/>
+                    <f:selectItem itemLabel="Floor 5" itemValue="5"/>
+                </p:selectOneMenu>
+                <p:inputNumber value="#{roomPriceBean.bulkPrice}" symbol="RM "
+                               decimalPlaces="2" style="margin-right:8px"/>
+                <p:commandButton value="Apply to floor"
+                                 action="#{roomPriceBean.applyFloorPrice}"
+                                 update=":roomForm :msgs @form"/>
+            </p:panel>
+        </h:form>
+
+        <h:form id="roomForm" style="margin-top:16px">
+            <p:dataTable id="rooms" var="room" value="#{roomPriceBean.rooms}"
+                         editable="true" paginator="true" rows="10"
+                         emptyMessage="No rooms.">
+                <p:ajax event="rowEdit" listener="#{roomPriceBean.onRowEdit}"
+                        update=":msgs"/>
+                <p:column headerText="Room no.">#{room.roomNumber}</p:column>
+                <p:column headerText="Floor">#{room.floorNo}</p:column>
+                <p:column headerText="Status">#{room.status}</p:column>
+                <p:column headerText="Price / night (RM)">
+                    <p:cellEditor>
+                        <f:facet name="output">
+                            <h:outputText value="#{room.pricePerNight}">
+                                <f:convertNumber minFractionDigits="2"/>
+                            </h:outputText>
+                        </f:facet>
+                        <f:facet name="input">
+                            <p:inputNumber value="#{room.pricePerNight}"
+                                           decimalPlaces="2"/>
+                        </f:facet>
+                    </p:cellEditor>
+                </p:column>
+                <p:column style="width:90px">
+                    <p:rowEditor/>
+                </p:column>
+            </p:dataTable>
+        </h:form>
+    </ui:define>
+</ui:composition>

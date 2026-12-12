@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Shared "edit individual profile" fragment used by all four roles. -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
+
+    <h2>My Profile</h2>
+    <p:messages id="msgs" showDetail="false" closable="true"/>
+
+    <h:form id="profileForm">
+        <p:panel header="Personal details" style="max-width:640px">
+            <p:panelGrid columns="2" layout="grid"
+                         columnClasses="ui-grid-col-4,ui-grid-col-8"
+                         styleClass="ui-panelgrid-blank">
+                <p:outputLabel for="fullName" value="Full name"/>
+                <p:inputText id="fullName" value="#{profileBean.profile.fullName}"
+                             required="true" requiredMessage="Full name is required."/>
+
+                <p:outputLabel for="gender" value="Gender"/>
+                <p:selectOneMenu id="gender" value="#{profileBean.profile.gender}">
+                    <f:selectItem itemLabel="Male" itemValue="Male"/>
+                    <f:selectItem itemLabel="Female" itemValue="Female"/>
+                </p:selectOneMenu>
+
+                <p:outputLabel for="phone" value="Phone"/>
+                <p:inputText id="phone" value="#{profileBean.profile.phone}"
+                             required="true" requiredMessage="Phone is required."
+                             validatorMessage="Phone must match 01X-XXXXXXX.">
+                    <f:validateRegex pattern="^01\d-?\d{7,8}$"/>
+                </p:inputText>
+
+                <p:outputLabel for="ic" value="IC number"/>
+                <p:inputText id="ic" value="#{profileBean.profile.icNumber}"
+                             required="true" requiredMessage="IC is required."
+                             validatorMessage="IC must match 990101-14-5678.">
+                    <f:validateRegex pattern="^\d{6}-\d{2}-\d{4}$"/>
+                </p:inputText>
+
+                <p:outputLabel for="email" value="E-mail"/>
+                <p:inputText id="email" value="#{profileBean.profile.email}"
+                             required="true" requiredMessage="E-mail is required."
+                             validatorMessage="Invalid e-mail address.">
+                    <f:validateRegex pattern="^[\w.%+-]+@[\w.-]+\.[A-Za-z]{2,}$"/>
+                </p:inputText>
+
+                <p:outputLabel for="address" value="Address"/>
+                <p:inputTextarea id="address" rows="3"
+                                 value="#{profileBean.profile.address}"/>
+            </p:panelGrid>
+            <p:commandButton value="Save changes" action="#{profileBean.save}"
+                             update="@form :msgs"/>
+        </p:panel>
+    </h:form>
+
+    <h:form id="passwordForm" style="margin-top:20px">
+        <p:panel header="Change password" style="max-width:640px">
+            <p:panelGrid columns="2" layout="grid"
+                         columnClasses="ui-grid-col-4,ui-grid-col-8"
+                         styleClass="ui-panelgrid-blank">
+                <p:outputLabel for="cur" value="Current password"/>
+                <p:password id="cur" value="#{profileBean.currentPassword}"
+                            required="true" feedback="false"/>
+
+                <p:outputLabel for="new" value="New password"/>
+                <p:password id="new" value="#{profileBean.newPassword}"
+                            required="true" feedback="true"/>
+
+                <p:outputLabel for="cfm" value="Confirm new password"/>
+                <p:password id="cfm" value="#{profileBean.confirmPassword}"
+                            required="true" feedback="false"/>
+            </p:panelGrid>
+            <p:commandButton value="Change password"
+                             action="#{profileBean.changePassword}"
+                             update="@form :msgs"/>
+        </p:panel>
+    </h:form>
+</ui:composition>

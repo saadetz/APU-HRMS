@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<persistence version="2.1"
+             xmlns="http://xmlns.jcp.org/xml/ns/persistence"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/persistence
+                                 http://xmlns.jcp.org/xml/ns/persistence/persistence_2_1.xsd">
+    <persistence-unit name="APU-HRMS-PU" transaction-type="JTA">
+        <!-- GlassFish built-in JavaDB (Derby) datasource: no extra setup needed -->
+        <jta-data-source>jdbc/__default</jta-data-source>
+        <exclude-unlisted-classes>false</exclude-unlisted-classes>
+        <properties>
+            <!-- "create" generates the tables from the entity beans when they do
+                 not yet exist (so a fresh deployment on any machine works), but
+                 never drops them, so data entered during a demo survives a
+                 redeployment. StartupBean only seeds when the table is empty. -->
+            <property name="javax.persistence.schema-generation.database.action"
+                      value="create"/>
+            <property name="eclipselink.logging.level" value="WARNING"/>
+        </properties>
+    </persistence-unit>
+</persistence>

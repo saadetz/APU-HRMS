@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                template="/WEB-INF/templates/layout.xhtml">
+    <ui:define name="title">Customer Dashboard</ui:define>
+    <ui:define name="content">
+        <h2>Welcome, #{sessionUser.displayName}</h2>
+        <p>Thank you for staying with APU Hotel.</p>
+        <div class="card-grid">
+            <a class="stat-card" href="#{request.contextPath}/customer/history.xhtml">
+                <span class="value">&#128197;</span>
+                <span class="label">My bookings &amp; payment history</span>
+            </a>
+            <a class="stat-card" href="#{request.contextPath}/customer/comments.xhtml">
+                <span class="value">&#11088;</span>
+                <span class="label">Comment on my stays</span>
+            </a>
+            <a class="stat-card" href="#{request.contextPath}/customer/profile.xhtml">
+                <span class="value">&#128100;</span>
+                <span class="label">Edit my profile</span>
+            </a>
+        </div>
+    </ui:define>
+</ui:composition>

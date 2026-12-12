@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                template="/WEB-INF/templates/layout.xhtml">
+    <ui:define name="title">Housekeeper Dashboard</ui:define>
+    <ui:define name="content">
+        <h2>Welcome, #{sessionUser.displayName}</h2>
+        <p>Your housekeeping duties at a glance.</p>
+        <div class="card-grid">
+            <a class="stat-card" href="#{request.contextPath}/housekeeper/tasks.xhtml">
+                <span class="value">&#129529;</span>
+                <span class="label">Check my assigned tasks</span>
+            </a>
+            <a class="stat-card" href="#{request.contextPath}/housekeeper/feedback.xhtml">
+                <span class="value">&#128172;</span>
+                <span class="label">Write &amp; view feedback</span>
+            </a>
+            <a class="stat-card" href="#{request.contextPath}/housekeeper/profile.xhtml">
+                <span class="value">&#128100;</span>
+                <span class="label">Edit my profile</span>
+            </a>
+        </div>
+    </ui:define>
+</ui:composition>

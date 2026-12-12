@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                template="/WEB-INF/templates/layout.xhtml">
+    <ui:define name="title">Management Reports</ui:define>
+    <ui:define name="content">
+        <h2>Management Reports</h2>
+        <p:messages showDetail="false" closable="true"/>
+
+        <h:form id="reportsForm">
+            <p:tabView>
+                <!-- Report 1: occupancy -->
+                <p:tab title="1. Room Occupancy">
+                    <div class="card-grid">
+                        <ui:repeat var="entry" value="#{reportBean.occupancy.entrySet().toArray()}">
+                            <div class="stat-card">
+                                <div class="value">#{entry.value}</div>
+                                <div class="label">#{entry.key}</div>
+                            </div>
+                        </ui:repeat>
+                    </div>
+                    <p:chart type="pie" model="#{reportBean.occupancyChart}"
+                             style="width:420px;height:300px;margin-top:16px"/>
+                </p:tab>
+
+                <!-- Report 2: revenue -->
+                <p:tab title="2. Revenue">
+                    <p:outputLabel value="From "/>
+                    <p:calendar value="#{reportBean.revenueFrom}"
+                                pattern="dd/MM/yyyy" showIcon="true"/>
+                    <p:outputLabel value=" to " style="margin:0 6px"/>
+                    <p:calendar value="#{reportBean.revenueTo}"
+                                pattern="dd/MM/yyyy" showIcon="true"/>
+                    <p:commandButton value="Run report" style="margin-left:10px"
+                                     action="#{reportBean.runRevenueReport}"
+                                     update="@form"/>
+                    <p:dataTable var="pay" value="#{reportBean.revenuePayments}"
+                                 style="margin-top:12px" emptyMessage="No payments in range.">
+                        <p:column headerText="Receipt no.">#{pay.receiptNo}</p:column>
+                        <p:column headerText="Paid at">
+                            <h:outputText value="#{pay.paidAt}">
+                                <f:convertDateTime pattern="dd MMM yyyy HH:mm"/>
+                            </h:outputText>
+                        </p:column>
+                        <p:column headerText="Customer">#{pay.booking.customer.fullName}</p:column>
+                        <p:column headerText="Room">#{pay.booking.room.roomNumber}</p:column>
+                        <p:column headerText="Method">#{pay.method}</p:column>
+                        <p:column headerText="Amount (RM)">
+                            <h:outputText value="#{pay.amount}">
+                                <f:convertNumber minFractionDigits="2"/>
+                            </h:outputText>
+                        </p:column>
+                    </p:dataTable>
+                    <h3>Total collected: RM
+                        <h:outputText value="#{reportBean.revenueTotal}">
+                            <f:convertNumber minFractionDigits="2"/>
+                        </h:outputText>
+                    </h3>
+                </p:tab>
+
+                <!-- Report 3: booking summary -->
+                <p:tab title="3. Booking Summary">
+                    <div class="card-grid">
+                        <ui:repeat var="entry" value="#{reportBean.bookingSummary.entrySet().toArray()}">
+                            <div class="stat-card">
+                                <div class="value">#{entry.value}</div>
+                                <div class="label">#{entry.key}</div>
+                            </div>
+                        </ui:repeat>
+                    </div>
+                </p:tab>
+
+                <!-- Report 4: housekeeping performance -->
+                <p:tab title="4. Housekeeping Performance">
+                    <p:dataTable var="row" value="#{reportBean.housekeeping}"
+                                 emptyMessage="No completed tasks yet.">
+                        <p:column headerText="Housekeeper">#{row[0]}</p:column>
+                        <p:column headerText="Completed cleaning tasks">#{row[1]}</p:column>
+                    </p:dataTable>
+                </p:tab>
+
+                <!-- Report 5: top customers -->
+                <p:tab title="5. Top Customers">
+                    <p:dataTable var="entry"
+                                 value="#{reportBean.topCustomers.entrySet().toArray()}"
+                                 emptyMessage="No payments recorded yet.">
+                        <p:column headerText="Customer">#{entry.key}</p:column>
+                        <p:column headerText="Total spent (RM)">
+                            <h:outputText value="#{entry.value}">
+                                <f:convertNumber minFractionDigits="2"/>
+                            </h:outputText>
+                        </p:column>
+                    </p:dataTable>
+                </p:tab>
+            </p:tabView>
+        </h:form>
+    </ui:define>
+</ui:composition>

@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                template="/WEB-INF/templates/layout.xhtml">
+    <ui:define name="title">Bookings</ui:define>
+    <ui:define name="content">
+        <h2>Bookings, Check-in &amp; Check-out</h2>
+        <p:messages id="msgs" showDetail="false" closable="true"/>
+
+        <h:form id="newBookingForm">
+            <p:panel header="New booking (check-in within the next 5 days)">
+                <p:panelGrid columns="4" layout="grid"
+                             styleClass="ui-panelgrid-blank">
+                    <p:outputLabel value="Customer"/>
+                    <p:selectOneMenu value="#{bookingMgmtBean.customerId}"
+                                     filter="true" filterMatchMode="contains">
+                        <f:selectItem itemLabel="-- select customer --"
+                                      itemValue="#{null}"/>
+                        <f:selectItems value="#{bookingMgmtBean.customers}" var="c"
+                                       itemLabel="#{c.fullName} (#{c.username})"
+                                       itemValue="#{c.id}"/>
+                    </p:selectOneMenu>
+
+                    <p:outputLabel value="Check-in date"/>
+                    <p:calendar value="#{bookingMgmtBean.checkIn}"
+                                pattern="dd/MM/yyyy" showIcon="true"
+                                mindate="#{bookingMgmtBean.minDate}"
+                                maxdate="#{bookingMgmtBean.maxCheckInDate}"/>
+
+                    <p:outputLabel value="Check-out date"/>
+                    <p:calendar value="#{bookingMgmtBean.checkOut}"
+                                pattern="dd/MM/yyyy" showIcon="true"
+                                mindate="#{bookingMgmtBean.minDate}"/>
+
+                    <p:commandButton value="Find available rooms"
+                                     action="#{bookingMgmtBean.findRooms}"
+                                     update="@form :msgs"/>
+                </p:panelGrid>
+
+                <p:panelGrid columns="2" layout="grid"
+                             styleClass="ui-panelgrid-blank"
+                             rendered="#{not empty bookingMgmtBean.availableRooms}">
+                    <p:outputLabel value="Available room"/>
+                    <p:selectOneMenu value="#{bookingMgmtBean.roomId}">
+                        <f:selectItems value="#{bookingMgmtBean.availableRooms}"
+                                       var="r"
+                                       itemLabel="Room #{r.roomNumber} (floor #{r.floorNo}, RM #{r.pricePerNight}/night)"
+                                       itemValue="#{r.id}"/>
+                    </p:selectOneMenu>
+                    <p:commandButton value="Confirm booking"
+                                     action="#{bookingMgmtBean.book}"
+                                     update="@form :bookingsForm :msgs"/>
+                </p:panelGrid>
+            </p:panel>
+        </h:form>
+
+        <h:form id="bookingsForm" style="margin-top:16px">
+            <p:dataTable var="b" value="#{bookingMgmtBean.bookings}"
+                         paginator="true" rows="10"
+                         emptyMessage="No bookings yet.">
+                <p:column headerText="#">#{b.id}</p:column>
+                <p:column headerText="Customer">#{b.customer.fullName}</p:column>
+                <p:column headerText="Room">#{b.room.roomNumber}</p:column>
+                <p:column headerText="Check-in">
+                    <h:outputText value="#{b.checkInDate}">
+                        <f:convertDateTime pattern="dd MMM yyyy"/>
+                    </h:outputText>
+                </p:column>
+                <p:column headerText="Check-out">
+                    <h:outputText value="#{b.checkOutDate}">
+                        <f:convertDateTime pattern="dd MMM yyyy"/>
+                    </h:outputText>
+                </p:column>
+                <p:column headerText="Nights">#{b.nights}</p:column>
+                <p:column headerText="Total (RM)">
+                    <h:outputText value="#{b.totalAmount}">
+                        <f:convertNumber minFractionDigits="2"/>
+                    </h:outputText>
+                </p:column>
+                <p:column headerText="Status">#{b.status}</p:column>
+                <p:column headerText="Actions" style="width:240px">
+                    <p:commandButton value="Check in"
+                                     rendered="#{b.status eq 'BOOKED'}"
+                                     action="#{bookingMgmtBean.checkIn(b)}"
+                                     update="@form :msgs" process="@this"/>
+                    <p:commandButton value="Check out"
+                                     rendered="#{b.status eq 'CHECKED_IN'}"
+                                     action="#{bookingMgmtBean.checkOut(b)}"
+                                     update="@form :msgs" process="@this"/>
+                    <p:commandButton value="Cancel" styleClass="ui-button-danger"
+                                     rendered="#{b.status eq 'BOOKED'}"
+                                     action="#{bookingMgmtBean.cancel(b)}"
+                                     update="@form :msgs" process="@this"
+                                     style="margin-left:6px">
+                        <p:confirm header="Cancel booking"
+                                   message="Cancel booking ##{b.id}?"/>
+                    </p:commandButton>
+                </p:column>
+            </p:dataTable>
+            <p:confirmDialog global="true">
+                <p:commandButton value="Yes" type="button"
+                                 styleClass="ui-confirmdialog-yes"/>
+                <p:commandButton value="No" type="button"
+                                 styleClass="ui-confirmdialog-no"/>
+            </p:confirmDialog>
+        </h:form>
+    </ui:define>
+</ui:composition>

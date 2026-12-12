@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                template="/WEB-INF/templates/layout.xhtml">
+    <ui:define name="title">My Tasks</ui:define>
+    <ui:define name="content">
+        <h2>My Assigned Tasks</h2>
+        <p:messages id="msgs" showDetail="false" closable="true"/>
+
+        <h:form id="tasksForm">
+            <p:dataTable var="t" value="#{housekeeperBean.myTasks}"
+                         paginator="true" rows="10"
+                         emptyMessage="You have no assigned tasks.">
+                <p:column headerText="#">#{t.id}</p:column>
+                <p:column headerText="Room">#{t.room.roomNumber}
+                    (floor #{t.room.floorNo})</p:column>
+                <p:column headerText="Assigned by">#{t.assignedBy.fullName}</p:column>
+                <p:column headerText="Assigned at">
+                    <h:outputText value="#{t.assignedAt}">
+                        <f:convertDateTime pattern="dd MMM yyyy HH:mm"/>
+                    </h:outputText>
+                </p:column>
+                <p:column headerText="Notes">#{t.notes}</p:column>
+                <p:column headerText="Status">#{t.status}</p:column>
+                <p:column headerText="Action" style="width:160px">
+                    <p:commandButton value="Mark Completed"
+                                     rendered="#{t.status eq 'ASSIGNED'}"
+                                     action="#{housekeeperBean.complete(t)}"
+                                     update="@form :msgs" process="@this"/>
+                </p:column>
+            </p:dataTable>
+        </h:form>
+    </ui:define>
+</ui:composition>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                template="/WEB-INF/templates/layout.xhtml">
+    <ui:define name="title">Manager Dashboard</ui:define>
+    <ui:define name="content">
+        <h2>Welcome back, #{sessionUser.displayName}</h2>
+        <p>Today's hotel position at a glance.</p>
+        <div class="card-grid">
+            <div class="stat-card">
+                <div class="value">#{reportBean.occupancy['AVAILABLE']}</div>
+                <div class="label">Rooms available</div>
+            </div>
+            <div class="stat-card">
+                <div class="value">#{reportBean.occupancy['OCCUPIED']}</div>
+                <div class="label">Rooms occupied</div>
+            </div>
+            <div class="stat-card">
+                <div class="value">#{reportBean.occupancy['CLEANING']}</div>
+                <div class="label">Rooms being cleaned</div>
+            </div>
+            <div class="stat-card">
+                <div class="value">#{reportBean.bookingSummary['BOOKED']}</div>
+                <div class="label">Upcoming bookings</div>
+            </div>
+            <div class="stat-card">
+                <div class="value">#{reportBean.bookingSummary['CHECKED_IN']}</div>
+                <div class="label">Guests in-house</div>
+            </div>
+        </div>
+        <p style="margin-top:24px">
+            Use the menu above to manage staff accounts, set room prices,
+            read feedback and generate the full management reports.
+        </p>
+    </ui:define>
+</ui:composition>

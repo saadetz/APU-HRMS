@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
+<h:head>
+    <title>APU-HRMS | <ui:insert name="title">Home</ui:insert></title>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <h:outputStylesheet library="css" name="app.css"/>
+</h:head>
+<h:body>
+    <div class="app-header">
+        <span class="brand">APU Hotel &#8226; HRMS</span>
+        <span class="who">
+            #{sessionUser.displayName} (#{sessionUser.roleLabel})
+            <h:outputLink value="#{request.contextPath}/logout">Logout</h:outputLink>
+        </span>
+    </div>
+
+    <div class="app-nav">
+        <!-- Manager menu -->
+        <ui:fragment rendered="#{sessionUser.currentUser.role eq 'MANAGER'}">
+            <a href="#{request.contextPath}/manager/dashboard.xhtml">Dashboard</a>
+            <a href="#{request.contextPath}/manager/staff.xhtml">Staff</a>
+            <a href="#{request.contextPath}/manager/rooms.xhtml">Rooms &amp; Prices</a>
+            <a href="#{request.contextPath}/manager/feedback.xhtml">Feedback</a>
+            <a href="#{request.contextPath}/manager/reports.xhtml">Reports</a>
+            <a href="#{request.contextPath}/manager/profile.xhtml">My Profile</a>
+        </ui:fragment>
+        <!-- Counter staff menu -->
+        <ui:fragment rendered="#{sessionUser.currentUser.role eq 'COUNTER_STAFF'}">
+            <a href="#{request.contextPath}/staff/dashboard.xhtml">Dashboard</a>
+            <a href="#{request.contextPath}/staff/customers.xhtml">Customers</a>
+            <a href="#{request.contextPath}/staff/bookings.xhtml">Bookings</a>
+            <a href="#{request.contextPath}/staff/payments.xhtml">Payments</a>
+            <a href="#{request.contextPath}/staff/tasks.xhtml">Cleaning Tasks</a>
+            <a href="#{request.contextPath}/staff/profile.xhtml">My Profile</a>
+        </ui:fragment>
+        <!-- Housekeeper menu -->
+        <ui:fragment rendered="#{sessionUser.currentUser.role eq 'HOUSEKEEPER'}">
+            <a href="#{request.contextPath}/housekeeper/dashboard.xhtml">Dashboard</a>
+            <a href="#{request.contextPath}/housekeeper/tasks.xhtml">My Tasks</a>
+            <a href="#{request.contextPath}/housekeeper/feedback.xhtml">Feedback</a>
+            <a href="#{request.contextPath}/housekeeper/profile.xhtml">My Profile</a>
+        </ui:fragment>
+        <!-- Customer menu -->
+        <ui:fragment rendered="#{sessionUser.currentUser.role eq 'CUSTOMER'}">
+            <a href="#{request.contextPath}/customer/dashboard.xhtml">Dashboard</a>
+            <a href="#{request.contextPath}/customer/history.xhtml">My Bookings &amp; Payments</a>
+            <a href="#{request.contextPath}/customer/comments.xhtml">My Comments</a>
+            <a href="#{request.contextPath}/customer/profile.xhtml">My Profile</a>
+        </ui:fragment>
+    </div>
+
+    <div class="app-main">
+        <ui:insert name="content"/>
+    </div>
+</h:body>
+</html>
